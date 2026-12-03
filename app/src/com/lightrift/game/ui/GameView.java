@@ -235,49 +235,74 @@ public final class GameView extends View {
     }
 
     private void map(Canvas c, float vw, float vh) {
-        header(c, "نقشهٔ سفر", vw);
-        float top = 78, bottom = vh - 78;
+        header(c, "نقشهٔ سفر — فصل اول", vw);
+        int count = Levels.count();
+        float top = 78, bottom = vh - 74;
         float areaH = bottom - top;
+        boolean grid = count > 5;
+        int cols = grid ? 4 : 1;
+        int rows = grid ? (count + cols - 1) / cols : count;
+        float cellW = grid ? (vw - 20) / cols : vw;
+        float cellH = areaH / rows;
+        float rad = grid ? Math.min(Math.min(cellW * 0.30f, cellH * 0.30f), 25f)
+                : Math.min(34, vw * 0.085f);
+
+        float[] px = new float[count], py = new float[count];
+        for (int i = 0; i < count; i++) {
+            if (grid) {
+                int row = i / cols;
+                int col = i % cols;
+                if (row % 2 == 1) col = cols - 1 - col;
+                px[i] = 10 + (col + 0.5f) * cellW;
+                py[i] = top + (row + 0.5f) * cellH;
+            } else {
+                px[i] = vw / 2 + (i % 2 == 0 ? -1 : 1) * vw * 0.19f;
+                py[i] = top + (i + 0.5f) * areaH / count;
+            }
+        }
         path.reset();
-        path.moveTo(vw / 2 * d, top * d);
-        for (int i = 0; i < Levels.count(); i++) {
-            float y = (top + (i + 0.5f) * areaH / Levels.count()) * d;
-            float x = (vw / 2 + (i % 2 == 0 ? -1 : 1) * vw * 0.19f) * d;
-            path.lineTo(x, y);
+        for (int i = 0; i < count; i++) {
+            if (i == 0) path.moveTo(px[i] * d, py[i] * d);
+            else path.lineTo(px[i] * d, py[i] * d);
         }
         paint.setColor(alpha(TEAL, 70));
         paint.setStrokeWidth(2 * d);
         c.drawPath(path, paint);
 
-        for (int i = 0; i < Levels.count(); i++) {
+        for (int i = 0; i < count; i++) {
             int n = i + 1;
             Level lv = Levels.get(i);
-            float y = top + (i + 0.5f) * areaH / Levels.count();
-            float x = vw / 2 + (i % 2 == 0 ? -1 : 1) * vw * 0.19f;
+            float x = px[i], y = py[i];
             boolean open = n <= store.unlocked;
-            float rad = Math.min(34, vw * 0.085f);
-            regions.add(new Region(200 + i, x - rad, y - rad, rad * 2, rad * 2));
+            boolean current = n == store.unlocked;
+            regions.add(new Region(200 + i, x - rad, y - rad * 1.15f, rad * 2, rad * 2.3f));
             boolean press = pressed == 200 + i;
-            fill.setShader(new RadialGradient(x * d, y * d, rad * d * (press ? 1.25f : 1.1f),
+            fill.setShader(new RadialGradient(x * d, y * d, rad * d * 1.2f,
                     alpha(open ? TEAL : STONE, open ? 120 : 60), alpha(TEAL, 0), Shader.TileMode.CLAMP));
-            c.drawCircle(x * d, y * d, rad * d * 1.25f, fill);
+            c.drawCircle(x * d, y * d, rad * d * 1.2f, fill);
             fill.setShader(null);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(open ? alpha(TEAL, 220) : alpha(0xFF344765, 220));
             c.drawCircle(x * d, y * d, rad * d, paint);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(open ? alpha(GOLD, 220) : alpha(0xFF5A6C8E, 150));
-            paint.setStrokeWidth(2.5f * d);
+            paint.setColor(current ? alpha(GOLD, 245) : (open ? alpha(GOLD, 200) : alpha(0xFF5A6C8E, 150)));
+            paint.setStrokeWidth(current ? 3.2f * d : 2f * d);
             c.drawCircle(x * d, y * d, rad * d, paint);
             paint.setStyle(Paint.Style.FILL);
-            rtl(c, open ? fa(n) : "قفل", x, y - 9, rad * 2, open ? 22 : 11,
-                    open ? BG_TOP : MUTED, true);
+            rtl(c, open ? fa(n) : "قفل", x, y - rad * 0.45f, rad * 2,
+                    grid ? rad * 0.95f : 22, open ? BG_TOP : MUTED, true);
             int st = store.stars(n);
-            for (int s = 0; s < 3; s++) star(c, x - 16 + s * 16, y + rad - 8, 5.5f,
-                    s < st ? GOLD : alpha(0xFFFFFFFF, 40));
-            rtl(c, lv.title, x, y + rad + 6, vw * 0.42f, 11.5f, open ? TEXT : MUTED, false);
+            float sr = grid ? 3.2f : 5.5f, gap = grid ? 8f : 16f;
+            for (int s = 0; s < 3; s++) {
+                star(c, x - gap + s * gap, y + rad * 0.52f, sr,
+                        s < st ? GOLD : alpha(0xFFFFFFFF, 40));
+            }
+            if (!grid || lv.title.length() <= 12) {
+                rtl(c, lv.title, x, y + rad * 0.8f, cellW * 0.94f,
+                        grid ? 8.5f : 11.5f, open ? TEXT : MUTED, false);
+            }
         }
-        button(c, 110, "بازگشت", vw / 2, vh - 34, 150, 42, 1);
+        button(c, 110, "بازگشت", vw / 2, vh - 30, 150, 40, 1);
     }
 
     private void puzzle(Canvas c, float vw, float vh) {
@@ -327,6 +352,8 @@ public final class GameView extends View {
                     sparkles(c, p.homeC, p.homeR);
             } else if (p.kind == Level.KIND_SPLITTER) {
                 optic(c, p.homeC, p.homeR, session.visualAngle[p.id], true);
+            } else if (p.kind == Level.KIND_GATE) {
+                gate(c, p.homeC, p.homeR, session.slash[p.id]);
             } else {
                 int mi = lv.mirrorIndex(p);
                 optic(c, session.mirrorC[mi], session.mirrorR[mi], session.visualAngle[p.id], false);
@@ -469,6 +496,31 @@ public final class GameView extends View {
         }
     }
 
+    private void gate(Canvas c, int cg, int rg, boolean open) {
+        float x = (bx + (cg + 0.5f) * cs) * d, y = (by + (rg + 0.5f) * cs) * d;
+        float w = cs * 0.72f * d, h = cs * 0.86f * d;
+        rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setColor(alpha(open ? TEAL : VIOLET, open ? 150 : 235));
+        paint.setStrokeWidth(2.4f * d);
+        paint.setShadowLayer(open ? 8 * d : 14 * d, 0, 0, alpha(open ? TEAL : VIOLET, open ? 90 : 170));
+        c.drawRoundRect(rect, w * 0.28f, w * 0.28f, paint);
+        paint.setShadowLayer(0, 0, 0, 0);
+        if (!open) {
+            paint.setColor(alpha(VIOLET, 115));
+            paint.setStrokeWidth(cs * 0.09f * d);
+            for (int i = -1; i <= 1; i++) {
+                float bx1 = x + i * w * 0.22f;
+                c.drawLine(bx1, y - h * 0.36f, bx1, y + h * 0.36f, paint);
+            }
+        } else {
+            paint.setColor(alpha(TEAL, 150));
+            paint.setStrokeWidth(1.4f * d);
+            c.drawLine(x - w * 0.24f, y, x + w * 0.24f, y, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+    }
+
     private void wall(Canvas c, float gx, float gy, float size) {
         float x = gx * d, y = gy * d, s = size * d;
         rect.set(x - s / 2, y - s / 2, x + s / 2, y + s / 2);
@@ -604,8 +656,10 @@ public final class GameView extends View {
                 "آینهٔ متحرک را با انگشت بکش و در جای درست بگذار.");
         card(c, vw / 2, 366, w, 74, "۴  شکافندهٔ نور",
                 "شکافنده پرتو را تقسیم میکند تا چند هدف همزمان روشن شوند.");
+        card(c, vw / 2, 452, w, 74, "۵  دروازهٔ نور",
+                "دروازهٔ بسته مانع نور است؛ آن را لمس کن تا باز شود.");
         rtl(c, "هر مرحله را با کمترین حرکت حل کن تا سه ستاره بگیری.",
-                vw / 2, vh - 130, w, 12, MUTED, false);
+                vw / 2, vh - 110, w, 12, MUTED, false);
         button(c, 110, "بازگشت", vw / 2, vh - 48, 160, 44, 1);
     }
 
@@ -664,19 +718,21 @@ public final class GameView extends View {
         c.drawRect(0, 0, vw * d, vh * d, paint);
         float cy = vh / 2;
         panel(c, vw / 2, cy, vw - 56, 360);
-        rtl(c, "مرحله تکمیل شد", vw / 2, cy - 132, vw - 90, 21, TEAL, true);
-        boolean last = session.level.number >= Levels.count();
-        rtl(c, last ? "همهٔ مراحل پایان یافت. درخشش شما بیپایان است."
-                    : "کریستالها دوباره میدرخشند.", vw / 2, cy - 100, vw - 90, 12, TEXT, false);
+        boolean finale = session.level.number >= Levels.count();
+        rtl(c, finale ? "پایان فصل اول" : "مرحله تکمیل شد",
+                vw / 2, cy - 132, vw - 90, 21, TEAL, true);
+        rtl(c, finale ? "قلب شکاف نور تپید و تمام کریستالها بیدار شدند. مهارت شما رشد کرد."
+                      : "کریستالها دوباره میدرخشند.",
+                vw / 2, cy - 100, vw - 90, 12, TEXT, false);
         for (int i = 0; i < 3; i++) {
             float grow = Math.max(0f, Math.min(1f, a * 1.6f - i * 0.22f));
             star(c, vw / 2 - 46 + i * 46, cy - 50, 19 * grow, i < session.stars() ? GOLD : alpha(0xFFFFFFFF, 45));
         }
         rtl(c, "حرکتها: " + fa(session.moves) + "       بهترین: " + fa(store.best(session.level.number)),
                 vw / 2, cy - 8, vw - 90, 13, MUTED, false);
-        if (!last) button(c, 123, "مرحلهٔ بعد", vw / 2, cy + 38, vw - 120, 48, 0);
-        button(c, 124, "دوباره تلاش", vw / 2, cy + (last ? 34 : 96), vw - 120, 44, 1);
-        button(c, 125, "نقشهٔ مراحل", vw / 2, cy + (last ? 88 : 150), vw - 120, 44, 1);
+        if (!finale) button(c, 123, "مرحلهٔ بعد", vw / 2, cy + 38, vw - 120, 48, 0);
+        button(c, 124, "دوباره تلاش", vw / 2, cy + (finale ? 34 : 96), vw - 120, 44, 1);
+        button(c, 125, "نقشهٔ مراحل", vw / 2, cy + (finale ? 88 : 150), vw - 120, 44, 1);
     }
 
     private void dim(Canvas c, float vw, float vh) {
@@ -869,7 +925,7 @@ public final class GameView extends View {
         if (id == 103) { state = SETTINGS; sound.playTap(store); return; }
         if (id == 104) { showResetConfirm = true; state = CONFIRM; sound.playTap(store); return; }
         if (id == 110) { state = state == MAP || state == HELP || state == SETTINGS ? HOME : (state == PLAY ? PAUSE : HOME); sound.playTap(store); return; }
-        if (id >= 200 && id < 210) { int n = id - 200 + 1; if (n <= store.unlocked) { openLevel(n); state = PLAY; sound.playTap(store); } return; }
+        if (id >= 200 && id < 220) { int n = id - 200 + 1; if (n <= store.unlocked) { openLevel(n); state = PLAY; sound.playTap(store); } return; }
         if (id == 111) {
             if (hintsLeft > 0 && session != null) { hintsLeft--; session.useHint(); hintUntil = now + 5200; sound.playTap(store); }
             return;

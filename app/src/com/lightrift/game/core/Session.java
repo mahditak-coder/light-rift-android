@@ -78,7 +78,8 @@ public final class Session {
         if (level.walls[c][r]) return true;
         if (level.sourceC == c && level.sourceR == r) return true;
         for (Level.Piece p : level.pieces) {
-            if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER) {
+            if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER
+                    || p.kind == Level.KIND_GATE) {
                 if (p.homeC == c && p.homeR == r) return true;
             }
         }
@@ -116,7 +117,8 @@ public final class Session {
 
     public int pieceIdAt(int c, int r) {
         for (Level.Piece p : level.pieces) {
-            if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER) {
+            if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER
+                    || p.kind == Level.KIND_GATE) {
                 if (p.homeC == c && p.homeR == r) return p.id;
             }
         }

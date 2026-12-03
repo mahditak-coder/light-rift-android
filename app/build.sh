@@ -11,7 +11,7 @@ FRAMEWORK_JAR=/system/framework/framework.jar
 STORE="$HERE/keystore/lightrift.jks"
 STOREPASS=lightrift
 ALIAS=lightrift
-VERSION=1.0.2
+VERSION=1.1.0
 
 for f in "$FRAMEWORK_RES" "$FRAMEWORK_JAR"; do
   [ -f "$f" ] || { echo "خطا: $f یافت نشد"; exit 1; }

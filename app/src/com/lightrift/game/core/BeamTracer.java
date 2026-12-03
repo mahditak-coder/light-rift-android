@@ -95,6 +95,11 @@ public final class BeamTracer {
                     if (ci >= 0) active[ci] = true;
                     break;
                 }
+                if (hit.piece.kind == Level.KIND_GATE) {
+                    // دروازهٔ بسته مانند دیوار است؛ دروازهٔ باز مسیر را آزاد میکند
+                    if (!slashPosition[hit.piece.id]) break;
+                    continue;
+                }
                 boolean slash = slashPosition[hit.piece.id];
                 int reflected = Direction.reflect(b.dir, slash);
                 if (hit.piece.kind == Level.KIND_SPLITTER) {
@@ -128,7 +133,7 @@ public final class BeamTracer {
         for (Level.Piece p : level.pieces) {
             if (p.kind == Level.KIND_CRYSTAL) {
                 if (p.homeC == c && p.homeR == r) return new PieceHit(p);
-            } else if (p.kind == Level.KIND_SPLITTER) {
+            } else if (p.kind == Level.KIND_SPLITTER || p.kind == Level.KIND_GATE) {
                 if (p.homeC == c && p.homeR == r) return new PieceHit(p);
             } else {
                 int idx = level.mirrorIndex(p);

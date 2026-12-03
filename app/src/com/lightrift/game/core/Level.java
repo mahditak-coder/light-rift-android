@@ -19,11 +19,14 @@ import java.util.List;
  *   P  شکافندهٔ نور با زاویهٔ "/"
  *   p  شکافندهٔ نور با زاویهٔ "\"
  *   C  کریستال هدف
+ *   G  دروازهٔ بسته (با لمس باز میشود و نور از آن عبور میکند)
+ *   g  دروازهٔ باز
  */
 public final class Level {
     public static final int KIND_MIRROR = 1;
     public static final int KIND_SPLITTER = 2;
     public static final int KIND_CRYSTAL = 3;
+    public static final int KIND_GATE = 4;
 
     public static final class Piece {
         public final int id;
@@ -68,6 +71,7 @@ public final class Level {
     public final List<Piece> mirrors = new ArrayList<Piece>();
     public final List<Piece> splitters = new ArrayList<Piece>();
     public final List<Piece> crystals = new ArrayList<Piece>();
+    public final List<Piece> gates = new ArrayList<Piece>();
 
     private Level(Builder b) {
         this.title = b.title;
@@ -92,6 +96,7 @@ public final class Level {
         for (Piece p : pieces) {
             if (p.kind == KIND_MIRROR) mirrors.add(p);
             else if (p.kind == KIND_SPLITTER) splitters.add(p);
+            else if (p.kind == KIND_GATE) gates.add(p);
             else crystals.add(p);
         }
     }
@@ -145,6 +150,8 @@ public final class Level {
                         case 'P': pieces.add(new Piece(nextId++, KIND_SPLITTER, c, r, true)); break;
                         case 'p': pieces.add(new Piece(nextId++, KIND_SPLITTER, c, r, false)); break;
                         case 'C': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false)); break;
+                        case 'G': pieces.add(new Piece(nextId++, KIND_GATE, c, r, false)); break;
+                        case 'g': pieces.add(new Piece(nextId++, KIND_GATE, c, r, true)); break;
                         default: throw new IllegalArgumentException("نویسهٔ ناشناخته '" + ch + "'");
                     }
                 }
