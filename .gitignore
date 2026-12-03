@@ -1,0 +1,34 @@
+# ── رازها و امضا (هرگز وارد مخزن نشوند) ──
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.token
+*.env
+app/keystore/
+opencode.json
+
+# ── خروجیهای ساخت و کش ──
+build/
+app/build/
+*.class
+*.dex
+*.flat
+*.jar
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.swp
+*~
+
+# ── APK: فقط نسخهٔ نهایی انتشار نگهداری میشود ──
+output/*.apk
+!output/LightRift-v1.0.2.apk
+output/*.idsig
+output/*.apks
+output/*.aab
+
+# ── فایلهای وضعیت محلی Workspace ──
+.factory/

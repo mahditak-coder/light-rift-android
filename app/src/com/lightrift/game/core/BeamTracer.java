@@ -1,0 +1,142 @@
+package com.lightrift.game.core;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * موتور ردیابی واقعی پرتو نور: پرتو گام به گام در شبکه حرکت میکند،
+ * با آینه بازتاب مییابد، توسط شکافنده تقسیم میشود و توسط دیوار/کریستال متوقف میشود.
+ * حلقههای بازتابی با مجموعهٔ بازدیدشده و سقف گام متوقف میشوند.
+ */
+public final class BeamTracer {
+    public static final int MAX_STEPS = 512;
+
+    /** یک پارهٔ خط نوری به مختصات شبکه (مرکز سلولها عدد صحیح است). */
+    public static final class Segment {
+        public final float x1, y1, x2, y2;
+        public final int depth;
+        public Segment(float x1, float y1, float x2, float y2, int depth) {
+            this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2; this.depth = depth;
+        }
+        public float length() {
+            float dx = x2 - x1, dy = y2 - y1;
+            return (float) Math.sqrt(dx * dx + dy * dy);
+        }
+    }
+
+    public static final class Trace {
+        public final List<Segment> segments;
+        public final boolean[] crystalActive;
+        public final int activeCount;
+        public final int steps;
+        public Trace(List<Segment> segments, boolean[] active, int steps) {
+            this.segments = segments;
+            this.crystalActive = active;
+            int n = 0;
+            for (boolean b : active) if (b) n++;
+            this.activeCount = n;
+            this.steps = steps;
+        }
+        public boolean won() { return activeCount == crystalActive.length && crystalActive.length > 0; }
+    }
+
+    private static final class Beam {
+        final int c, r, dir, depth;
+        final Set<Integer> visited;
+        Beam(int c, int r, int dir, int depth, Set<Integer> visited) {
+            this.c = c; this.r = r; this.dir = dir; this.depth = depth; this.visited = visited;
+        }
+    }
+
+    private static int key(int c, int r, int dir) {
+        return ((c * 131 + r) * 4 + dir) & 0x7fffffff;
+    }
+
+    /**
+     * @param slashPosition وضعیت زاویهٔ هر قطعهٔ آینه/شکافنده به ترتیب level.pieces
+     * @param mirrorC      مختصات ستون فعلی هر آینه (برای آینههای متحرک)
+     * @param mirrorR      مختصات ردیف فعلی هر آینه
+     */
+    public static Trace trace(Level level, boolean[] slashPosition, int[] mirrorC, int[] mirrorR) {
+        List<Segment> segments = new ArrayList<Segment>();
+        boolean[] active = new boolean[level.crystals.size()];
+        ArrayDeque<Beam> queue = new ArrayDeque<Beam>();
+        Set<Integer> initial = new HashSet<Integer>();
+        initial.add(key(level.sourceC, level.sourceR, level.sourceDir));
+        queue.add(new Beam(level.sourceC, level.sourceR, level.sourceDir, 0, initial));
+
+        int steps = 0;
+        while (!queue.isEmpty() && steps < MAX_STEPS) {
+            Beam b = queue.poll();
+            int dc = Direction.DX[b.dir], dr = Direction.DY[b.dir];
+            int c = b.c, r = b.r;
+            while (steps < MAX_STEPS) {
+                steps++;
+                int nc = c + dc, nr = r + dr;
+                if (nc < 0 || nr < 0 || nc >= level.cols || nr >= level.rows) {
+                    // خروج از تخته: نور تا لبه ادامه مییابد و محو میشود
+                    float ex = c + dc * 0.5f, ey = r + dr * 0.5f;
+                    if (nc != c || nr != r) segments.add(new Segment(c, r, ex, ey, b.depth));
+                    break;
+                }
+                segments.add(new Segment(c, r, nc, nr, b.depth));
+                c = nc; r = nr;
+
+                if (level.walls[c][r]) break;
+
+                PieceHit hit = pieceAt(level, c, r, slashPosition, mirrorC, mirrorR);
+                if (hit == null) continue;
+
+                if (hit.piece.kind == Level.KIND_CRYSTAL) {
+                    int ci = level.crystals.indexOf(hit.piece);
+                    if (ci >= 0) active[ci] = true;
+                    break;
+                }
+                boolean slash = slashPosition[hit.piece.id];
+                int reflected = Direction.reflect(b.dir, slash);
+                if (hit.piece.kind == Level.KIND_SPLITTER) {
+                    // شاخهٔ مستقیم
+                    int straightKey = key(c, r, b.dir);
+                    if (!b.visited.contains(straightKey)) {
+                        Set<Integer> v = new HashSet<Integer>(b.visited);
+                        v.add(straightKey);
+                        queue.add(new Beam(c, r, b.dir, b.depth + 1, v));
+                    }
+                }
+                int reflKey = key(c, r, reflected);
+                if (!b.visited.contains(reflKey)) {
+                    Set<Integer> v = new HashSet<Integer>(b.visited);
+                    v.add(reflKey);
+                    queue.add(new Beam(c, r, reflected, b.depth + 1, v));
+                }
+                break;
+            }
+        }
+        return new Trace(segments, active, steps);
+    }
+
+    private static final class PieceHit {
+        final Level.Piece piece;
+        PieceHit(Level.Piece p) { this.piece = p; }
+    }
+
+    private static PieceHit pieceAt(Level level, int c, int r, boolean[] slash,
+                                    int[] mirrorC, int[] mirrorR) {
+        for (Level.Piece p : level.pieces) {
+            if (p.kind == Level.KIND_CRYSTAL) {
+                if (p.homeC == c && p.homeR == r) return new PieceHit(p);
+            } else if (p.kind == Level.KIND_SPLITTER) {
+                if (p.homeC == c && p.homeR == r) return new PieceHit(p);
+            } else {
+                int idx = level.mirrorIndex(p);
+                if (mirrorC[idx] == c && mirrorR[idx] == r) return new PieceHit(p);
+            }
+        }
+        return null;
+    }
+
+    private BeamTracer() {}
+}
