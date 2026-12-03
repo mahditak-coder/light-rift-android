@@ -7,7 +7,7 @@
 | ورودی | `MainActivity.java` | Activity تمامصفحه، چرخهٔ حیات صدا، دکمهٔ بازگشت |
 | هسته | `core/Direction.java` | جهتها و جدول بازتاب آینه |
 | هسته | `core/Level.java` | مدل مرحله: نقشهٔ متنی، دیوارها، قطعات، مشخصات قابلگسترش |
-| هسته | `core/Levels.java` | پنج مرحلهٔ فعلی بهعنوان داده |
+| هسته | `core/Levels.java` | ۲۰ مرحلهٔ فصل اول بهعنوان داده (شامل دروازه و آینهٔ متحرک) |
 | هسته | `core/BeamTracer.java` | ردیابی پرتو، تقسیم، جلوگیری از حلقه |
 | هسته | `core/Session.java` | وضعیت زندهٔ مرحله: زاویهها، جابهجایی، حرکتها، برد |
 | ذخیره | `core/ProgressStore.java` | SharedPreferences: پیشرفت، ستارهها، تنظیمات |
@@ -36,4 +36,4 @@
 
 ## گسترش مراحل آینده
 
-برای مرحلهٔ جدید فقط یک `Level.builder(...)` به `Levels.java` اضافه میشود. فیلدهای اختیاری `chapter`، `difficulty`، `mapPosition`، `verifiedMinMoves`، `verifiedSolution` و `tutorial` از قبل در مدل وجود دارند. موتور، ذخیره و رابط نیازی به تغییر ندارند. نقشهٔ راه مکانیکهای آینده در `docs/LEVEL_DESIGN.md` ثبت شده و فعلاً پیادهسازی نشدهاند.
+برای مرحلهٔ جدید فقط یک `Level.builder(...)` به `Levels.java` اضافه میشود (اکنون ۲۰ مرحله در ۵ فصل). فیلدهای اختیاری `chapter`، `difficulty`، `mapPosition`، `verifiedMinMoves`، `verifiedSolution` و `tutorial` از قبل در مدل وجود دارند. موتور، ذخیره و رابط نیازی به تغییر ندارند. نقشهٔ راه مکانیکهای آینده در `docs/LEVEL_DESIGN.md` ثبت شده و فعلاً پیادهسازی نشدهاند.
