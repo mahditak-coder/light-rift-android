@@ -95,6 +95,22 @@ public class EngineTest {
         sg.rotate(gated.gates.get(0).id);
         check("دروازهٔ باز نور را عبور میدهد", sg.won && sg.trace.activeCount == 1);
 
+        // --- فیلتر رنگی و کریستال رنگی ---
+        Level colored = Level.builder("t", "t", "t", 0, Direction.RIGHT, 0,
+                "S1X").build();
+        Session sc = new Session(colored);
+        check("فیلتر رنگ ۱ کریستال متناسب را فعال میکند", sc.won && sc.trace.activeCount == 1);
+        Level colored2 = Level.builder("t", "t", "t", 0, Direction.RIGHT, 0,
+                "S1Y").build();
+        Session sc2 = new Session(colored2);
+        check("رنگ ناسازگار کریستال را فعال نمیکند", !sc2.won && sc2.trace.activeCount == 0);
+
+        // --- منابع متعدد ---
+        Level multi = Level.builder("t", "t", "t", 0, Direction.RIGHT, 0,
+                "S...C", ".....", ".....", "....C", ".....").source(0, 3, Direction.RIGHT).build();
+        Session sm = new Session(multi);
+        check("دو منبع نور هر دو کریستال را فعال میکنند", sm.trace.activeCount == 2);
+
         // --- حلقهٔ بازتابی بیپایان ---
         Level loop = Level.builder("t", "t", "t", 0, Direction.DOWN, 1,
                 "../..\\",

@@ -46,8 +46,12 @@ public class PreviewMain {
         state.setInt(v, GameView.HOME);
         shot(v, "01-home.png", 1080, 1920);
 
+        state.setInt(v, GameView.WORLD);
+        shot(v, "14-world.png", 1080, 1920);
         state.setInt(v, GameView.MAP);
         shot(v, "02-map.png", 1080, 1920);
+        open.invoke(v, 45);
+        shot(v, "15-color.png", 1080, 1920);
 
         open.invoke(v, 1);
         shot(v, "03-level1.png", 1080, 1920);

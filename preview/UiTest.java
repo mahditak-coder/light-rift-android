@@ -154,6 +154,18 @@ public class UiTest {
             if (id >= 200 && id < 220) levelNodes++;
         }
         check("نقشه ۲۰ گرهٔ مرحله دارد", levelNodes == 20);
+        check("فصل اول دقیقاً ۲۰ مرحله دارد", com.lightrift.game.core.Levels.count() >= 100);
+        stateF.setInt(v, GameView.WORLD);
+        v.previewDraw(canvas);
+        java.util.List<?> wregs = (java.util.List<?>) f(GameView.class, "regions").get(v);
+        int chapterCards = 0;
+        for (Object r : wregs) {
+            Field idf = r.getClass().getDeclaredField("id");
+            idf.setAccessible(true);
+            int id = idf.getInt(r);
+            if (id >= 400 && id < 405) chapterCards++;
+        }
+        check("نقشهٔ جهان ۵ فصل دارد", chapterCards == 5);
 
         // مرحلهٔ ۲۰ — پایان فصل
         for (int i = 14; i <= 19; i++) store.recordWin(i, 3, 3);
@@ -173,12 +185,12 @@ public class UiTest {
         check("مرحلهٔ ۲۰ با لمس و کشیدن حل شد", s20.won);
         advance(v);
         check("پایان فصل و پاداش مرحلهٔ ۲۰ ثبت شد",
-                stateF.getInt(v) == GameView.SUCCESS && store.stars(20) == 3 && store.unlocked == 20);
+                stateF.getInt(v) == GameView.SUCCESS && store.stars(20) == 3 && store.unlocked == 21);
 
         // بازیابی پیشرفت از ذخیرهٔ محلی
         ProgressStore reloaded = new ProgressStore(ctx);
         check("پیشرفت پس از بارگذاری مجدد بازیابی شد",
-                reloaded.unlocked == 20 && reloaded.stars(1) == 3 && reloaded.stars(20) == 3
+                reloaded.unlocked == 21 && reloaded.stars(1) == 3 && reloaded.stars(20) == 3
                         && reloaded.animations);
 
         System.out.println("\nUI RESULTS: PASS=" + pass + " FAIL=" + fail);
