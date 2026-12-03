@@ -18,8 +18,13 @@ public final class BeamTracer {
     public static final class Segment {
         public final float x1, y1, x2, y2;
         public final int depth;
+        public final int color;
+        public Segment(float x1, float y1, float x2, float y2, int depth, int color) {
+            this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2;
+            this.depth = depth; this.color = color;
+        }
         public Segment(float x1, float y1, float x2, float y2, int depth) {
-            this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2; this.depth = depth;
+            this(x1, y1, x2, y2, depth, 0);
         }
         public float length() {
             float dx = x2 - x1, dy = y2 - y1;
@@ -44,15 +49,16 @@ public final class BeamTracer {
     }
 
     private static final class Beam {
-        final int c, r, dir, depth;
+        final int c, r, dir, depth, color;
         final Set<Integer> visited;
-        Beam(int c, int r, int dir, int depth, Set<Integer> visited) {
-            this.c = c; this.r = r; this.dir = dir; this.depth = depth; this.visited = visited;
+        Beam(int c, int r, int dir, int depth, int color, Set<Integer> visited) {
+            this.c = c; this.r = r; this.dir = dir; this.depth = depth;
+            this.color = color; this.visited = visited;
         }
     }
 
-    private static int key(int c, int r, int dir) {
-        return ((c * 131 + r) * 4 + dir) & 0x7fffffff;
+    private static int key(int c, int r, int dir, int color) {
+        return ((((c * 131 + r) * 4 + dir) * 4 + color)) & 0x7fffffff;
     }
 
     /**
@@ -64,9 +70,11 @@ public final class BeamTracer {
         List<Segment> segments = new ArrayList<Segment>();
         boolean[] active = new boolean[level.crystals.size()];
         ArrayDeque<Beam> queue = new ArrayDeque<Beam>();
-        Set<Integer> initial = new HashSet<Integer>();
-        initial.add(key(level.sourceC, level.sourceR, level.sourceDir));
-        queue.add(new Beam(level.sourceC, level.sourceR, level.sourceDir, 0, initial));
+        for (Level.Source src : level.sources) {
+            Set<Integer> initial = new HashSet<Integer>();
+            initial.add(key(src.c, src.r, src.dir, 0));
+            queue.add(new Beam(src.c, src.r, src.dir, 0, 0, initial));
+        }
 
         int steps = 0;
         while (!queue.isEmpty() && steps < MAX_STEPS) {
@@ -79,10 +87,10 @@ public final class BeamTracer {
                 if (nc < 0 || nr < 0 || nc >= level.cols || nr >= level.rows) {
                     // خروج از تخته: نور تا لبه ادامه مییابد و محو میشود
                     float ex = c + dc * 0.5f, ey = r + dr * 0.5f;
-                    if (nc != c || nr != r) segments.add(new Segment(c, r, ex, ey, b.depth));
+                    if (nc != c || nr != r) segments.add(new Segment(c, r, ex, ey, b.depth, b.color));
                     break;
                 }
-                segments.add(new Segment(c, r, nc, nr, b.depth));
+                segments.add(new Segment(c, r, nc, nr, b.depth, b.color));
                 c = nc; r = nr;
 
                 if (level.walls[c][r]) break;
@@ -92,30 +100,40 @@ public final class BeamTracer {
 
                 if (hit.piece.kind == Level.KIND_CRYSTAL) {
                     int ci = level.crystals.indexOf(hit.piece);
-                    if (ci >= 0) active[ci] = true;
+                    // رنگ ۰ یعنی کریستال هر رنگی را میپذیرد؛ پرتو سفید هم هر کریستالی را فعال میکند
+                    if (ci >= 0 && (hit.piece.color == 0 || b.color == 0 || hit.piece.color == b.color))
+                        active[ci] = true;
                     break;
                 }
                 if (hit.piece.kind == Level.KIND_GATE) {
-                    // دروازهٔ بسته مانند دیوار است؛ دروازهٔ باز مسیر را آزاد میکند
                     if (!slashPosition[hit.piece.id]) break;
                     continue;
+                }
+                if (hit.piece.kind == Level.KIND_FILTER) {
+                    int nextColor = hit.piece.color;
+                    int fk = key(c, r, b.dir, nextColor);
+                    if (!b.visited.contains(fk)) {
+                        Set<Integer> v = new HashSet<Integer>(b.visited);
+                        v.add(fk);
+                        queue.add(new Beam(c, r, b.dir, b.depth + 1, nextColor, v));
+                    }
+                    break;
                 }
                 boolean slash = slashPosition[hit.piece.id];
                 int reflected = Direction.reflect(b.dir, slash);
                 if (hit.piece.kind == Level.KIND_SPLITTER) {
-                    // شاخهٔ مستقیم
-                    int straightKey = key(c, r, b.dir);
+                    int straightKey = key(c, r, b.dir, b.color);
                     if (!b.visited.contains(straightKey)) {
                         Set<Integer> v = new HashSet<Integer>(b.visited);
                         v.add(straightKey);
-                        queue.add(new Beam(c, r, b.dir, b.depth + 1, v));
+                        queue.add(new Beam(c, r, b.dir, b.depth + 1, b.color, v));
                     }
                 }
-                int reflKey = key(c, r, reflected);
+                int reflKey = key(c, r, reflected, b.color);
                 if (!b.visited.contains(reflKey)) {
                     Set<Integer> v = new HashSet<Integer>(b.visited);
                     v.add(reflKey);
-                    queue.add(new Beam(c, r, reflected, b.depth + 1, v));
+                    queue.add(new Beam(c, r, reflected, b.depth + 1, b.color, v));
                 }
                 break;
             }
@@ -133,7 +151,8 @@ public final class BeamTracer {
         for (Level.Piece p : level.pieces) {
             if (p.kind == Level.KIND_CRYSTAL) {
                 if (p.homeC == c && p.homeR == r) return new PieceHit(p);
-            } else if (p.kind == Level.KIND_SPLITTER || p.kind == Level.KIND_GATE) {
+            } else if (p.kind == Level.KIND_SPLITTER || p.kind == Level.KIND_GATE
+                    || p.kind == Level.KIND_FILTER) {
                 if (p.homeC == c && p.homeR == r) return new PieceHit(p);
             } else {
                 int idx = level.mirrorIndex(p);

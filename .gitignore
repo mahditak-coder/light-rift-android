@@ -25,7 +25,7 @@ __pycache__/
 
 # ── APK: فقط نسخهٔ نهایی انتشار نگهداری میشود ──
 output/*.apk
-!output/LightRift-v1.1.0.apk
+!output/LightRift-v2.0.0.apk
 output/*.idsig
 output/*.apks
 output/*.aab

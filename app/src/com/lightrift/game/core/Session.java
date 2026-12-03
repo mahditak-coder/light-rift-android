@@ -48,7 +48,7 @@ public final class Session {
     public boolean rotate(int pieceId) {
         if (pieceId < 0 || pieceId >= slash.length) return false;
         Level.Piece p = level.pieces.get(pieceId);
-        if (p.kind == Level.KIND_CRYSTAL) return false;
+        if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_FILTER) return false;
         slash[pieceId] = !slash[pieceId];
         moves++;
         recalc();
@@ -79,7 +79,7 @@ public final class Session {
         if (level.sourceC == c && level.sourceR == r) return true;
         for (Level.Piece p : level.pieces) {
             if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER
-                    || p.kind == Level.KIND_GATE) {
+                    || p.kind == Level.KIND_GATE || p.kind == Level.KIND_FILTER) {
                 if (p.homeC == c && p.homeR == r) return true;
             }
         }
@@ -118,7 +118,7 @@ public final class Session {
     public int pieceIdAt(int c, int r) {
         for (Level.Piece p : level.pieces) {
             if (p.kind == Level.KIND_CRYSTAL || p.kind == Level.KIND_SPLITTER
-                    || p.kind == Level.KIND_GATE) {
+                    || p.kind == Level.KIND_GATE || p.kind == Level.KIND_FILTER) {
                 if (p.homeC == c && p.homeR == r) return p.id;
             }
         }

@@ -21,12 +21,20 @@ import java.util.List;
  *   C  کریستال هدف
  *   G  دروازهٔ بسته (با لمس باز میشود و نور از آن عبور میکند)
  *   g  دروازهٔ باز
+ *   1/2/3  فیلتر رنگی (پرتو عبورکرده به رنگ مربوط تغییر میکند)
+ *   X/Y/Z  کریستال هدف با رنگ ۱/۲/۳ (C کریستال بدون الزام رنگ)
  */
 public final class Level {
     public static final int KIND_MIRROR = 1;
     public static final int KIND_SPLITTER = 2;
     public static final int KIND_CRYSTAL = 3;
     public static final int KIND_GATE = 4;
+    public static final int KIND_FILTER = 5;
+
+    public static final class Source {
+        public final int c, r, dir;
+        public Source(int c, int r, int dir) { this.c = c; this.r = r; this.dir = dir; }
+    }
 
     public static final class Piece {
         public final int id;
@@ -36,13 +44,19 @@ public final class Level {
         public boolean slash;
         public boolean movable;
         public int[][] allowed;
+        public final int color;
 
-        public Piece(int id, int kind, int c, int r, boolean slash) {
+        public Piece(int id, int kind, int c, int r, boolean slash, int color) {
             this.id = id;
             this.kind = kind;
             this.homeC = c;
             this.homeR = r;
             this.slash = slash;
+            this.color = color;
+        }
+
+        public Piece(int id, int kind, int c, int r, boolean slash) {
+            this(id, kind, c, r, slash, 0);
         }
     }
 
@@ -66,12 +80,14 @@ public final class Level {
     public final int sourceC;
     public final int sourceR;
     public final int sourceDir;
+    public final List<Source> sources;
     public final boolean[][] walls;
     public final List<Piece> pieces;
     public final List<Piece> mirrors = new ArrayList<Piece>();
     public final List<Piece> splitters = new ArrayList<Piece>();
     public final List<Piece> crystals = new ArrayList<Piece>();
     public final List<Piece> gates = new ArrayList<Piece>();
+    public final List<Piece> filters = new ArrayList<Piece>();
 
     private Level(Builder b) {
         this.title = b.title;
@@ -91,12 +107,15 @@ public final class Level {
         this.sourceC = b.sourceC;
         this.sourceR = b.sourceR;
         this.sourceDir = b.sourceDir;
+        this.sources = new ArrayList<Source>(b.extraSources);
+        this.sources.add(0, new Source(b.sourceC, b.sourceR, b.sourceDir));
         this.walls = b.walls;
         this.pieces = b.pieces;
         for (Piece p : pieces) {
             if (p.kind == KIND_MIRROR) mirrors.add(p);
             else if (p.kind == KIND_SPLITTER) splitters.add(p);
             else if (p.kind == KIND_GATE) gates.add(p);
+            else if (p.kind == KIND_FILTER) filters.add(p);
             else crystals.add(p);
         }
     }
@@ -117,6 +136,7 @@ public final class Level {
         final List<Piece> pieces = new ArrayList<Piece>();
         int sourceC = -1, sourceR = -1;
         int nextId = 0;
+        final List<Source> extraSources = new ArrayList<Source>();
         int chapter = 1, difficulty = -1, verifiedMinMoves = -1;
         float mapX = -1f, mapY = -1f;
         String verifiedSolution = "", tutorial = "";
@@ -149,7 +169,13 @@ public final class Level {
                                   pieces.get(pieces.size()-1).movable = true; break;
                         case 'P': pieces.add(new Piece(nextId++, KIND_SPLITTER, c, r, true)); break;
                         case 'p': pieces.add(new Piece(nextId++, KIND_SPLITTER, c, r, false)); break;
-                        case 'C': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false)); break;
+                        case 'C': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false, 0)); break;
+                        case 'X': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false, 1)); break;
+                        case 'Y': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false, 2)); break;
+                        case 'Z': pieces.add(new Piece(nextId++, KIND_CRYSTAL, c, r, false, 3)); break;
+                        case '1': pieces.add(new Piece(nextId++, KIND_FILTER, c, r, false, 1)); break;
+                        case '2': pieces.add(new Piece(nextId++, KIND_FILTER, c, r, false, 2)); break;
+                        case '3': pieces.add(new Piece(nextId++, KIND_FILTER, c, r, false, 3)); break;
                         case 'G': pieces.add(new Piece(nextId++, KIND_GATE, c, r, false)); break;
                         case 'g': pieces.add(new Piece(nextId++, KIND_GATE, c, r, true)); break;
                         default: throw new IllegalArgumentException("نویسهٔ ناشناخته '" + ch + "'");
@@ -157,6 +183,12 @@ public final class Level {
                 }
             }
             if (sourceC < 0) throw new IllegalArgumentException("منبع نور وجود ندارد");
+        }
+
+        /** منبع نور اضافه (برای مراحل چندمنبعی). */
+        public Builder source(int c, int r, int dir) {
+            extraSources.add(new Source(c, r, dir));
+            return this;
         }
 
         public Builder chapter(int v) { this.chapter = v; return this; }
