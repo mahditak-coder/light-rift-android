@@ -1,11 +1,11 @@
 # شکاف نور (Light Rift)
 
 [مخزن GitHub](https://github.com/mahditak-coder/light-rift-android) ·
-[انتشار v1.1.0 و APK](https://github.com/mahditak-coder/light-rift-android/releases/tag/v1.1.0)
+[انتشار v2.0.0 و APK](https://github.com/mahditak-coder/light-rift-android/releases/tag/v2.0.0)
 
 بازی پازلی دوبعدی، فارسی، راستچین و کاملاً آفلاین برای اندروید. بازیکن با چرخاندن آینهها، جابهجایی آینهٔ متحرک و تنظیم شکافندهها، پرتو نور را به کریستالها میرساند.
 
-**نسخهٔ حاضر: ۱.۱.۰** — فصل اول با **۲۰ مرحلهٔ کامل**، پنج بخش تدریجی، مکانیک دروازهٔ نور، نقشهٔ ۴×۵ و انیمیشن واقعی مسیر نهایی.
+**نسخهٔ حاضر: ۲.۰.۰** — پنج فصل، **۱۰۰ مرحلهٔ واقعی و قابل حل**، نقشهٔ جهان، فیلتر رنگی، منابع متعدد، انیمیشن نور و تنظیم زبان.
 
 ## ویژگیها
 
@@ -35,6 +35,8 @@
 | راهنما / تنظیمات | `07-help.png`, `08-settings.png` |
 | صفحهٔ کوچک ۳۶۰×۶۴۰dp | `09-small-home.png`, `10-small-level3.png` |
 | دروازهٔ نور (مرحلهٔ ۱۳) | `12-gate.png` |
+| نقشهٔ جهان ۵ فصل | `14-world.png` |
+| فیلتر رنگی (مرحلهٔ ۴۵) | `15-color.png` |
 | پایان فصل اول (مرحلهٔ ۲۰) | `13-finale.png` |
 
 ## ساختار
@@ -58,7 +60,7 @@ tools/
 tests/EngineTest.java       تست موتور و قابلیت حل مراحل
 preview/                    شیم Java2D و تست لمس/انیمیشن
 output/
-  LightRift-v1.1.0.apk      APK نهایی امضاشده
+  LightRift-v2.0.0.apk      APK نهایی امضاشده
   screens/                  تصاویر رندر صفحات
 docs/                       معماری، طراحی بازی/مراحل/دشواری، ساخت و تست
 CHANGELOG.md / CONTRIBUTING.md
@@ -70,10 +72,10 @@ CHANGELOG.md / CONTRIBUTING.md
 cd "projects/شکاف نور"
 python3 tools/make_icon.py      # اختیاری: نمادها از قبل موجودند
 bash app/build.sh
-python3 tools/check_dex_refs.py output/LightRift-v1.1.0.apk   # باید missing: 0 بدهد
+python3 tools/check_dex_refs.py output/LightRift-v2.0.0.apk   # باید missing: 0 بدهد
 ```
 
-خروجی: `output/LightRift-v1.1.0.apk` و کپی در `/sdcard/Download/شکاف-نور-v1.1.0.apk`.
+خروجی: `output/LightRift-v2.0.0.apk` و کپی در `/sdcard/Download/شکاف-نور-v2.0.0.apk`.
 
 ## تست
 

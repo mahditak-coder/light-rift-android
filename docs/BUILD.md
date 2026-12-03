@@ -36,13 +36,13 @@ bash tools/preview.sh   # ۸ تست لمس/ذخیره + ۱۰ تصویر رندر
 
 APK امضاشده در مسیرهای زیر است:
 
-- `output/LightRift-v1.1.0.apk`
-- `/sdcard/Download/شکاف-نور-v1.1.0.apk`
+- `output/LightRift-v2.0.0.apk`
+- `/sdcard/Download/شکاف-نور-v2.0.0.apk`
 
 بررسی حیاتی پس از هر ساخت (باید ۰ خطا بدهد):
 
 ```bash
-python3 tools/check_dex_refs.py output/LightRift-v1.1.0.apk
+python3 tools/check_dex_refs.py output/LightRift-v2.0.0.apk
 ```
 
 این ابزار تمام متدها و فیلدهای اندروید مورد اشارهٔ DEX را با فریمورک واقعی دستگاه مقایسه میکند و از تکرار خطای `NoSuchMethodError` جلوگیری میکند.
