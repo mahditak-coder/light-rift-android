@@ -79,6 +79,16 @@ public class PreviewMain {
         f(GameView.class, "now").setLong(v, 410L);
         shot(v, "11-final-beam.png", 1080, 1920);
 
+        open.invoke(v, 13);
+        shot(v, "12-gate.png", 1080, 1920);
+
+        open.invoke(v, 20);
+        f(GameView.class, "state").setInt(v, GameView.SUCCESS);
+        f(GameView.class, "successAnim").setFloat(v, 1f);
+        Object s20 = f(GameView.class, "session").get(v);
+        f(s20.getClass(), "won").setBoolean(s20, true);
+        shot(v, "13-finale.png", 1080, 1920);
+
         state.setInt(v, GameView.HELP);
         shot(v, "07-help.png", 1080, 1920);
 

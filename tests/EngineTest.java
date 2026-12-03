@@ -34,7 +34,8 @@ public class EngineTest {
             options.add(list);
         }
         List<Level.Piece> optPieces = new ArrayList<Level.Piece>(level.mirrors);
-        List<Level.Piece> splits = level.splitters;
+        List<Level.Piece> splits = new ArrayList<Level.Piece>(level.splitters);
+        splits.addAll(level.gates);
         for (Level.Piece p : splits) {
             optPieces.add(p);
             List<Opt> list = new ArrayList<Opt>();
@@ -85,6 +86,14 @@ public class EngineTest {
                 "S#C.C.").build();
         Session sw = new Session(walled);
         check("دیوار مانع نور است", !sw.won && sw.trace.activeCount == 0);
+
+        // --- دروازهٔ نور ---
+        Level gated = Level.builder("t", "t", "t", 0, Direction.RIGHT, 1,
+                "SGC...").build();
+        Session sg = new Session(gated);
+        check("دروازهٔ بسته نور را متوقف میکند", !sg.won && sg.trace.activeCount == 0);
+        sg.rotate(gated.gates.get(0).id);
+        check("دروازهٔ باز نور را عبور میدهد", sg.won && sg.trace.activeCount == 1);
 
         // --- حلقهٔ بازتابی بیپایان ---
         Level loop = Level.builder("t", "t", "t", 0, Direction.DOWN, 1,

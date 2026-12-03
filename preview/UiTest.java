@@ -106,7 +106,7 @@ public class UiTest {
         check("مرحلهٔ ۵ با لمس حل شد", s5.won);
         check("مرحلهٔ ۵ وارد انیمیشن نهایی شد", stateF.getInt(v) == GameView.FINAL_BEAM);
         advance(v);
-        check("امتیاز مرحلهٔ ۵ پس از انیمیشن ذخیره شد", store.stars(5) == 3 && store.unlocked == 5);
+        check("امتیاز مرحلهٔ ۵ پس از انیمیشن ذخیره شد", store.stars(5) == 3 && store.unlocked == 6);
 
         // Reduce Motion / خاموش بودن انیمیشنها
         store.setAnimations(false);
@@ -125,10 +125,60 @@ public class UiTest {
                 stateF.getInt(v) == GameView.SUCCESS && store.stars(2) == 3);
         store.setAnimations(true);
 
+        // مکانیک دروازه: لمس دروازهٔ بسته آن را باز میکند
+        store.recordWin(6, 2, 3);
+        store.recordWin(7, 2, 3);
+        store.recordWin(8, 2, 3);
+        store.recordWin(9, 1, 3);
+        store.recordWin(10, 2, 3);
+        store.recordWin(11, 3, 3);
+        store.recordWin(12, 3, 3);
+        open.invoke(v, 13);
+        v.previewDraw(canvas);
+        Session s13 = (Session) sessionF.get(v);
+        tap(v, cell(v, 3, 3));
+        tap(v, cell(v, 3, 1));
+        check("دروازهٔ نور با لمس باز شد و مرحلهٔ ۱۳ حل شد", s13.won);
+        advance(v);
+        check("پاداش مرحلهٔ ۱۳ ثبت شد", store.stars(13) == 3);
+
+        // نقشهٔ ۲۰ مرحلهای
+        stateF.setInt(v, GameView.MAP);
+        v.previewDraw(canvas);
+        java.util.List<?> regs = (java.util.List<?>) f(GameView.class, "regions").get(v);
+        int levelNodes = 0;
+        for (Object r : regs) {
+            Field idf = r.getClass().getDeclaredField("id");
+            idf.setAccessible(true);
+            int id = idf.getInt(r);
+            if (id >= 200 && id < 220) levelNodes++;
+        }
+        check("نقشه ۲۰ گرهٔ مرحله دارد", levelNodes == 20);
+
+        // مرحلهٔ ۲۰ — پایان فصل
+        for (int i = 14; i <= 19; i++) store.recordWin(i, 3, 3);
+        open.invoke(v, 20);
+        v.previewDraw(canvas);
+        Session s20 = (Session) sessionF.get(v);
+        tap(v, cell(v, 2, 4));
+        float[] mvFrom = cell(v, 8, 2), mvTo = cell(v, 2, 2);
+        touch(v, MotionEvent.ACTION_DOWN, mvFrom[0], mvFrom[1]);
+        touch(v, MotionEvent.ACTION_MOVE, mvTo[0], mvTo[1]);
+        touch(v, MotionEvent.ACTION_UP, mvTo[0], mvTo[1]);
+        tap(v, mvTo);
+        tap(v, cell(v, 5, 2));
+        tap(v, cell(v, 9, 2));
+        tap(v, cell(v, 9, 1));
+        tap(v, cell(v, 11, 1));
+        check("مرحلهٔ ۲۰ با لمس و کشیدن حل شد", s20.won);
+        advance(v);
+        check("پایان فصل و پاداش مرحلهٔ ۲۰ ثبت شد",
+                stateF.getInt(v) == GameView.SUCCESS && store.stars(20) == 3 && store.unlocked == 20);
+
         // بازیابی پیشرفت از ذخیرهٔ محلی
         ProgressStore reloaded = new ProgressStore(ctx);
         check("پیشرفت پس از بارگذاری مجدد بازیابی شد",
-                reloaded.unlocked == 5 && reloaded.stars(1) == 3 && reloaded.stars(5) == 3
+                reloaded.unlocked == 20 && reloaded.stars(1) == 3 && reloaded.stars(20) == 3
                         && reloaded.animations);
 
         System.out.println("\nUI RESULTS: PASS=" + pass + " FAIL=" + fail);
